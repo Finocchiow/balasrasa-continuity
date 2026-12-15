@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CONTINUITY! 4 Film Sets, 36 Errors Between Takes</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #14100d; color: #f5ead6; font-family: Georgia, 'Times New Roman', serif; min-height: 100vh; overflow-x: hidden; }
+  .clapper { height: 26px; background: repeating-linear-gradient(115deg, #f5ead6 0 46px, #1c1712 46px 92px); border-bottom: 4px solid #c8402a; }
+  header { display: flex; align-items: center; gap: 18px; padding: 10px 22px 4px; flex-wrap: wrap; }
+  h1 { font-size: 40px; letter-spacing: 2px; color: #ffd75e; text-shadow: 3px 3px 0 #c8402a; font-family: Impact, 'Arial Black', sans-serif; }
+  .tag { font-size: 16px; font-style: italic; color: #e8d5ae; }
+  .hud { margin-left: auto; display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; }
+  .stat { background: #241b12; border: 2px solid #8a6a3b; border-radius: 10px; padding: 4px 14px; text-align: center; min-width: 92px; }
+  .stat b { display: block; font-size: 28px; color: #ffd75e; font-family: Impact, 'Arial Black', sans-serif; letter-spacing: 1px; }
+  .stat span { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #c9ae7e; }
+  .stat.remain { border-color: #c8402a; background: #33150e; }
+  .stat.remain b { color: #ff8a70; font-size: 34px; }
+  .tabs { display: flex; gap: 8px; padding: 8px 22px 0; flex-wrap: wrap; }
+  .tab { background: #241b12; color: #e8d5ae; border: 2px solid #8a6a3b; border-bottom: none; border-radius: 10px 10px 0 0; padding: 7px 16px; font-family: inherit; font-size: 15px; cursor: pointer; }
+  .tab.on { background: #c8402a; color: #fff7e6; border-color: #ffd75e; font-weight: bold; }
+  .tab.done { color: #9fd48a; }
+  .stage { display: flex; gap: 16px; padding: 0 22px; }
+  .panelwrap { flex: 1; }
+  .takelabel { background: #1c1712; border: 2px solid #8a6a3b; border-bottom: none; padding: 5px 12px; font-family: Impact, 'Arial Black', sans-serif; letter-spacing: 3px; font-size: 17px; color: #ffd75e; display: flex; justify-content: space-between; }
+  .takelabel i { color: #c9ae7e; font-style: normal; letter-spacing: 1px; font-size: 13px; align-self: center; }
+  .panel { position: relative; border: 3px solid #8a6a3b; background: #000; cursor: crosshair; line-height: 0; }
+  .panel svg { width: 100%; height: auto; display: block; }
+  .panel.shake { animation: shake .3s; }
+  @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+  .ring { position: absolute; border: 4px solid #ffd75e; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; box-shadow: 0 0 0 2px #c8402a, inset 0 0 0 2px rgba(200,64,42,.55); }
+  .ring::after { content: attr(data-n); position: absolute; top: -14px; right: -14px; background: #c8402a; color: #fff; font: bold 13px sans-serif; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; line-height: 1; }
+  .hintbox { position: absolute; border: 4px dashed #7ee0ff; border-radius: 12px; pointer-events: none; animation: pulse 1s infinite alternate; }
+  @keyframes pulse { from { opacity: .35; } to { opacity: 1; } }
+  .cross { position: absolute; width: 34px; height: 34px; border: 3px solid #7ee0ff; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; display: none; }
+  .cross::before, .cross::after { content: ''; position: absolute; background: #7ee0ff; }
+  .cross::before { left: 50%; top: -9px; width: 3px; height: 46px; transform: translateX(-50%); }
+  .cross::after { top: 50%; left: -9px; height: 3px; width: 46px; transform: translateY(-50%); }
+  .lens { position: absolute; width: 150px; height: 150px; border-radius: 50%; border: 4px solid #ffd75e; overflow: hidden; pointer-events: none; display: none; background: #000; z-index: 5; box-shadow: 0 8px 24px rgba(0,0,0,.6); }
+  .lens .inner { position: absolute; line-height: 0; }
+  footer { display: flex; gap: 12px; align-items: center; padding: 12px 22px 18px; flex-wrap: wrap; }
+  .msg { font-size: 18px; font-style: italic; color: #ffe9b8; flex: 1; min-width: 280px; }
+  button.act { background: #c8402a; color: #fff7e6; border: 2px solid #ffd75e; border-radius: 10px; padding: 10px 20px; font-family: Impact, 'Arial Black', sans-serif; letter-spacing: 2px; font-size: 16px; cursor: pointer; }
+  button.act:hover { background: #e04e33; }
+  button.ghost { background: #241b12; }
+  .keys { font-size: 13px; color: #c9ae7e; }
+  .overlay { position: fixed; inset: 0; background: rgba(10,6,3,.82); display: none; place-items: center; z-index: 20; }
+  .card { background: #241b12; border: 3px solid #ffd75e; border-radius: 16px; padding: 34px 44px; text-align: center; max-width: 560px; }
+  .card h2 { font-family: Impact, 'Arial Black', sans-serif; font-size: 38px; color: #ffd75e; letter-spacing: 2px; margin-bottom: 10px; }
+  .card p { font-size: 18px; margin-bottom: 18px; color: #f5ead6; }
+  .stars { font-size: 44px; color: #ffd75e; letter-spacing: 8px; }
+</style>
+</head>
+<body>
+<div class="clapper"></div>
+<header>
+  <div>
+    <h1>CONTINUITY!</h1>
+    <div class="tag">4 film sets &middot; 36 errors between takes &middot; you are the continuity supervisor</div>
+  </div>
+  <div class="hud">
+    <div class="stat remain"><b id="remain">9</b><span>errors left</span></div>
+    <div class="stat"><b id="found">0/9</b><span>found</span></div>
+    <div class="stat"><b id="time">1:30</b><span>to save shot</span></div>
+    <div class="stat"><b id="score">0</b><span>score</span></div>
+    <div class="stat"><b id="streak">x0</b><span>streak</span></div>
+  </div>
+</header>
+<nav class="tabs" id="tabs"></nav>
+<main class="stage">
+  <section class="panelwrap">
+    <div class="takelabel"><span>TAKE 1</span><i id="setname1"></i></div>
+    <div class="panel" id="panel0"></div>
+  </section>
+  <section class="panelwrap">
+    <div class="takelabel"><span>TAKE 2</span><i>spot what the crew moved</i></div>
+    <div class="panel" id="panel1"></div>
+  </section>
+</main>
+<footer>
+  <div class="msg" id="msg">Click either take where something changed. Wrong clicks cost 5 seconds.</div>
+  <button class="act" id="hint">HINT -10s</button>
+  <button class="act ghost" id="restart">RETAKE SET</button>
+  <div class="keys">Mouse + magnifier &middot; Arrows + Enter &middot; H hint &middot; Tab switch take</div>
+</footer>
+<div class="overlay" id="overlay"><div class="card">
+  <h2 id="ovtitle"></h2><div class="stars" id="ovstars"></div><p id="ovtext"></p>
+  <button class="act" id="ovbtn"></button>
+</div></div>
+
+<script>
+'use strict';
+/* ---------- tiny svg helpers ---------- */
+const R = (x,y,w,h,f,rx) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx||0}" fill="${f}"/>`;
+const C = (x,y,r,f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const E = (x,y,rx,ry,f) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}"/>`;
+const P = (d,f) => `<path d="${d}" fill="${f}"/>`;
+const L = (x1,y1,x2,y2,s,w) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${s}" stroke-width="${w||4}" stroke-linecap="round"/>`;
+const T = (x,y,s,size,f,anchor,weight) => `<text x="${x}" y="${y}" font-family="Georgia,serif" font-size="${size}" font-weight="${weight||'bold'}" fill="${f}" text-anchor="${anchor||'middle'}">${s}</text>`;
+const clock = (x,y,r,h,m) => {
+  const ha = (h%12 + m/60) * Math.PI/6 - Math.PI/2, ma = m * Math.PI/30 - Math.PI/2;
+  return C(x,y,r,'#f5ead6') + `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#3a2a18" stroke-width="5"/>`
+    + L(x,y,x+Math.cos(ha)*r*.5,y+Math.sin(ha)*r*.5,'#3a2a18',5)
+    + L(x,y,x+Math.cos(ma)*r*.78,y+Math.sin(ma)*r*.78,'#c8402a',4) + C(x,y,4,'#3a2a18');
+};
+const person = (x,y,skin,hair,cloth,skirt) => `
+  ${skirt ? P(`M${x-34} ${y+118} L${x} ${y+34} L${x+34} ${y+118} Z`, cloth) : R(x-24,y+34,48,86,cloth,14)}
+  ${C(x,y,24,skin)} ${P(`M${x-25} ${y-4} A25 25 0 0 1 ${x+25} ${y-4} L${x+25} ${y-14} A25 25 0 0 0 ${x-25} ${y-14} Z`, hair)}
+  ${C(x-8,y+2,3,'#2b2118')}${C(x+8,y+2,3,'#2b2118')}${P(`M${x-7} ${y+11} Q${x} ${y+16} ${x+7} ${y+11}`, 'none')}`;
+
+/* ---------- SET 1: noir detective office ---------- */
+function sceneNoir(v) {
+  const lampGlow = v ? '' : C(150,238,58,'rgba(255,205,80,.35)');
+  const hat = v ? '#7a1f1f' : '#5a3d22';
+  let s = R(0,0,560,420,'#2e3a42') + R(0,330,560,90,'#4a3520');
+  for (let i=0;i<7;i++) s += L(0,344+i*12,560,344+i*12,'#3d2b18',3);
+  // window with blinds + moon
+  s += R(356,36,150,170,'#16222b') + C(472,72,20,'#f2e3ac');
+  for (let i=0;i<6;i++) s += R(356,44+i*27,150,13,'#54626c');
+  s += R(356,36,150,170,'none') + `<rect x="356" y="36" width="150" height="170" fill="none" stroke="#1c1712" stroke-width="8"/>`;
+  // door with sign (diff: OPEN / CLOSED)
+  s += R(28,60,104,270,'#3d2b18') + R(42,78,76,120,'#cfe0d8') + R(42,78,76,120,'none')
+    + T(80,128, v?'CLOSED':'OPEN', 21, v?'#7a1f1f':'#1e5c3a') + T(80,156,'PRIVATE EYE',12,'#3a2a18')
+    + C(118,225,7,'#c9a44a') + R(42,215,76,100,'#4a3520');
+  // tilted portrait (diff: tilt)
+  s += `<g transform="rotate(${v?9:0} 252 96)">${R(214,52,76,92,'#6b4a26')}${R(222,60,60,76,'#d9c39a')}${C(252,92,17,'#c98d64')}${P('M232 136 Q252 108 272 136 Z','#31424e')}${T(252,74,'EST. 1947',10,'#5a3d22')}</g>`;
+  // wall clock (diff: time)
+  s += clock(318,74,30, v?11:9, v?47:5);
+  // filing cabinet + safe (diff: safe open with gold)
+  s += R(28,300,86,0,'#000');
+  s += R(430,268,104,96,'#37424a') + (v
+      ? R(442,280,80,72,'#14100d') + R(452,322,26,12,'#ffd75e') + R(482,322,26,12,'#f0b93e') + R(467,306,26,12,'#ffd75e') + P('M534 268 L560 288 L560 364 L534 364 Z','#4c5a63') + C(547,316,9,'#c9a44a')
+      : R(442,280,80,72,'#46545e') + C(482,316,15,'#c9a44a') + C(482,316,6,'#37424a'));
+  // desk
+  s += R(140,292,300,18,'#6b4a26') + R(152,310,20,62,'#54381c') + R(408,310,20,62,'#54381c') + R(300,310,110,52,'#5d4023');
+  // typewriter + paper
+  s += R(196,262,86,32,'#22282c',6) + R(214,214,50,52,'#f5ead6') + T(239,234,'Dear M—',11,'#3a2a18') + T(239,250,'it was the',10,'#3a2a18');
+  for (let i=0;i<8;i++) s += C(208+i*9,282,3.4,'#d9c39a');
+  // lamp (diff: lit / dark)
+  s += lampGlow + L(150,292,150,252,'#22282c',6) + P('M124 252 L176 252 L162 218 L138 218 Z', v?'#4c5a63':'#e8a13a') + C(150,246,9, v?'#6b7a83':'#ffe9a8');
+  // mug (diff: present / gone)
+  if (!v) s += R(296,268,24,24,'#c8402a',4) + `<path d="M320 274 q14 6 0 14" fill="none" stroke="#c8402a" stroke-width="5"/>` + P('M304 262 q4 -8 0 -14 M313 262 q4 -8 0 -14','none');
+  // rotary phone (diff: receiver on / off hook)
+  s += P('M352 292 L404 292 L396 266 L360 266 Z','#22282c') + C(378,282,11,'#d9c39a') + C(378,282,5,'#22282c');
+  s += v ? `<g transform="rotate(-24 378 252)">${R(348,244,60,13,'#22282c',6)}${C(350,250,10,'#22282c')}${C(406,250,10,'#22282c')}</g>`
+         : R(348,254,60,13,'#22282c',6) + C(350,260,10,'#22282c') + C(406,260,10,'#22282c');
+  // hat stand (diff: hat colour)
+  s += L(512,372,512,196,'#3d2b18',7) + L(512,372,486,392,'#3d2b18',6) + L(512,372,538,392,'#3d2b18',6)
+    + E(512,196,40,11,hat) + P('M486 196 L492 162 L532 162 L538 196 Z',hat) + R(488,184,48,9,'#1c1712');
+  // plant (diff: a leaf missing)
+  s += P('M22 392 L34 348 L78 348 L90 392 Z','#a44a2a');
+  const leaves = v ? [[56,348,26,300],[40,348,8,312],[72,348,104,312]] : [[56,348,26,300],[40,348,8,312],[72,348,104,312],[56,348,56,292]];
+  for (const [x1,y1,x2,y2] of leaves) s += L(x1,y1,x2,y2,'#3f7a44',7) + E(x2,y2,13,8,'#4c9953');
+  // rug + cat silhouette
+  s += E(280,392,150,20,'#7a2e35') + E(280,392,112,14,'#8f3a42');
+  s += E(196,378,26,12,'#1c1712') + C(222,368,11,'#1c1712') + P('M214 360 L212 348 L222 356 Z M228 360 L232 348 L236 358 Z','#1c1712') + P('M172 376 Q150 366 156 348','none');
+  return s;
+}
+
+/* ---------- SET 2: wedding hall ---------- */
+function sceneWedding(v) {
+  let s = R(0,0,560,420,'#f3e2d3') + R(0,336,560,84,'#c99b72');
+  for (let i=0;i<6;i++) s += L(0,350+i*13,560,350+i*13,'#b8895c',3);
+  // arch
+  s += `<path d="M120 336 L120 150 A160 118 0 0 1 440 150 L440 336" fill="none" stroke="#8a6a3b" stroke-width="12"/>`;
+  const flower = (x,y,c) => C(x,y,11,c)+C(x,y,5,'#ffd75e');
+  s += flower(150,140,'#e87a9a')+flower(205,92,'#fff')+flower(280,72,'#e87a9a')+flower(355,92,'#fff')+flower(410,140,'#e87a9a');
+  if (!v) s += flower(120,205,'#e87a9a') + flower(120,262,'#fff');       // diff: arch flowers gone
+  else s += flower(440,205,'#e87a9a') + flower(440,262,'#fff');
+  // banner (diff: initials)
+  s += P('M196 30 L364 30 L348 74 L212 74 Z','#fff7e6') + T(280,62, v?'M + T':'M + J', 30, '#b03060');
+  // balloons (diff: one balloon colour)
+  const balloon = (x,y,c) => E(x,y,24,30,c) + P(`M${x} ${y+30} q-6 26 4 44`,'none');
+  s += balloon(492,84,'#e87a9a') + balloon(528,128, v?'#3aa6a0':'#f0b93e') + balloon(466,138,'#b388d9');
+  s += balloon(52,96,'#f0b93e') + balloon(84,140,'#e87a9a');
+  // cake table (diff: cherries)
+  s += R(52,300,150,14,'#fff') + L(70,314,70,372,'#8a6a3b',7) + L(184,314,184,372,'#8a6a3b',7);
+  s += R(72,262,110,40,'#fff7e6',6) + R(86,230,82,34,'#ffe3ee',6) + R(100,202,54,30,'#fff7e6',6);
+  const cherries = v ? [[127,196]] : [[108,196],[127,192],[146,196]];
+  for (const [x,y] of cherries) s += C(x,y,8, v?'#3a5a9c':'#c0273f') + L(x,y-6,x+5,y-16,'#3f7a44',3);
+  s += T(127,290,'♥ ♥ ♥',16,'#e87a9a');
+  // candles (diff: one flame out)
+  const candle = (x,lit) => R(x-6,268,12,34,'#fff7e6') + (lit ? E(x,256,7,12,'#ffb03a') + E(x,259,3.5,6,'#ffe9a8') : L(x,268,x,254,'#555',3));
+  s += candle(232,true) + candle(262,!v) + R(216,300,64,10,'#c9a44a');
+  // champagne glasses (diff: level)
+  const glass = (x,level) => P(`M${x-13} 318 L${x+13} 318 L${x+5} 344 L${x-5} 344 Z`,'rgba(200,225,235,.75)')
+    + P(`M${x-11+ (1-level)*4} ${318+(1-level)*20} L${x+11-(1-level)*4} ${318+(1-level)*20} L${x+5} 344 L${x-5} 344 Z`,'#f2c14e')
+    + L(x,344,x,360,'#9db8c4',4) + L(x-11,362,x+11,362,'#9db8c4',4);
+  s += R(300,362,120,10,'#8a6a3b') + glass(330,1) + glass(386, v?0.15:0.95);
+  // bride + groom (diffs: bouquet colour, bowtie colour)
+  s += person(330,196,'#e8b48c','#3a2415','#ffffff',true);
+  s += P('M306 176 A26 26 0 0 1 354 176 L366 250 L294 250 Z','rgba(255,255,255,.55)');
+  const bouquet = v ? '#ffffff' : '#c0273f';
+  s += C(306,262,13,bouquet)+C(322,254,13,bouquet)+C(314,274,13,bouquet)+C(314,262,6,'#ffd75e')+L(314,276,314,292,'#3f7a44',5);
+  s += person(418,196,'#c98d64','#1c1712','#2e3a52',false);
+  s += P('M418 238 L398 228 L398 248 Z M418 238 L438 228 L438 248 Z', v?'#c0273f':'#1c1712') + C(418,238,6, v?'#c0273f':'#1c1712');
+  s += R(394,282,48,54,'#232c3d');
+  // chairs with ribbon (diff: ribbon gone)
+  const chair = (x,ribbon) => R(x,318,44,12,'#fff') + R(x+2,282,9,40,'#d9c39a') + R(x+33,282,9,40,'#d9c39a')
+    + L(x+6,330,x+6,374,'#8a6a3b',6) + L(x+38,330,x+38,374,'#8a6a3b',6)
+    + (ribbon ? P(`M${x+22} 300 L${x+4} 288 L${x+6} 312 Z M${x+22} 300 L${x+40} 288 L${x+38} 312 Z`,'#e87a9a') + C(x+22,300,6,'#b03060') : '');
+  s += chair(36,!v) + chair(472,true);
+  // string lights
+  for (let i=0;i<9;i++) { const x=36+i*61, y=18+Math.sin(i*1.2)*7; s += L(x-30,6,x,y,'#8a6a3b',2) + C(x,y+7,6,'#ffd75e'); }
+  return s;
+}
+
+/* ---------- SET 3: circus ring ---------- */
+function sceneCircus(v) {
+  let s = R(0,0,560,420,'#5c1f2e');
+  for (let i=0;i<8;i++) s += P(`M${i*80-40} 0 L${i*80+40} 0 L280 150 Z`, i%2?'#7a2e42':'#e8d5ae');
+  s += R(0,330,560,90,'#8a5a33') + E(280,368,225,42,'#c8402a') + E(280,368,185,32,'#e8d5ae') + E(280,368,140,23,'#c8402a');
+  // banner (diff: wording)
+  s += P('M172 44 L388 44 L372 92 L188 92 Z','#ffd75e') + T(280,79, v?'BIG TAP':'BIG TOP', 34, '#7a1f1f');
+  // flag (diff: colour)
+  s += L(280,44,280,8,'#f5ead6',4) + P('M280 8 L322 18 L280 30 Z', v?'#f0b93e':'#c0273f');
+  // stars (diff: one missing)
+  const star = (x,y,r,c) => { let d=''; for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5, rr=i%2?r*.45:r; d+=(i?'L':'M')+(x+Math.cos(a)*rr)+' '+(y+Math.sin(a)*rr);} return P(d+'Z',c); };
+  s += star(58,128,24,'#ffd75e') + star(502,128,24,'#ffd75e') + star(96,220,16,'#f5ead6');
+  if (!v) s += star(464,220,16,'#f5ead6');
+  // spotlights (diff: right beam off)
+  s += P('M40 0 L120 0 L250 340 L110 340 Z','rgba(255,233,168,.20)');
+  if (!v) s += P('M440 0 L520 0 L450 340 L310 340 Z','rgba(255,233,168,.20)');
+  // elephant (diff: blanket colour)
+  s += E(128,282,66,44,'#9aa7b8') + C(66,258,34,'#9aa7b8') + E(88,262,20,27,'#7e8ca0')
+    + P('M40 272 Q18 312 38 340','none') + `<path d="M40 272 Q16 314 40 342" fill="none" stroke="#9aa7b8" stroke-width="15" stroke-linecap="round"/>`
+    + C(58,250,4.5,'#1c1712') + R(84,336,17,40,'#8b99ac') + R(150,336,17,40,'#8b99ac')
+    + R(104,232,58,40, v?'#3aa6a0':'#c0273f',8) + star(133,252,13,'#ffd75e');
+  // clown (diffs: nose colour, juggling balls)
+  s += R(256,262,48,74,'#3aa6a0',14) + R(256,262,24,74,'#f0b93e',14)
+    + L(258,278,224,238,'#3aa6a0',13) + L(302,278,336,238,'#f0b93e',13)
+    + C(280,226,27,'#fff3e0') + C(254,214,15,'#c0273f') + C(306,214,15,'#c0273f')
+    + C(270,222,3.5,'#1c1712') + C(290,222,3.5,'#1c1712') + C(280,234,9, v?'#3a5a9c':'#c0273f')
+    + P('M266 248 Q280 258 294 248','none') + `<path d="M266 248 Q280 259 294 248" fill="none" stroke="#c0273f" stroke-width="4"/>`
+    + P('M258 206 L280 164 L302 206 Z','#7a2e8f') + C(280,162,8,'#ffd75e');
+  const balls = v ? [[232,196,'#c0273f'],[328,196,'#3a5a9c']] : [[232,196,'#c0273f'],[280,168,'#f0b93e'],[328,196,'#3a5a9c']];
+  for (const [x,y,c] of balls) s += C(x,y,15,c) + C(x-5,y-5,4.5,'rgba(255,255,255,.7)');
+  // hoop (diff: colour/place)
+  s += `<circle cx="${v?452:438}" cy="286" r="42" fill="none" stroke="${v?'#3aa6a0':'#ffd75e'}" stroke-width="10"/>`
+    + L(v?452:438,328,v?452:438,376,'#8a6a3b',7);
+  // drum (diff: stripe)
+  s += R(356,330,72,46,'#c0273f',6) + E(392,330,36,11,'#f5ead6')
+    + P(`M356 352 L374 376 L392 352 L410 376 L428 352 L428 376 L356 376 Z`, v?'#3aa6a0':'#ffd75e')
+    + L(368,330,344,300,'#e8d5ae',6) + L(416,330,440,300,'#e8d5ae',6) + C(344,298,7,'#f5ead6') + C(440,298,7,'#f5ead6');
+  // cannon + bunting
+  s += P('M36 376 L96 376 L84 340 L48 340 Z','#37424a') + `<g transform="rotate(-32 66 344)">${R(30,332,86,24,'#22282c',10)}</g>` + C(52,382,15,'#7a1f1f') + C(88,382,15,'#7a1f1f');
+  for (let i=0;i<7;i++) s += P(`M${30+i*76} 108 L${66+i*76} 108 L${48+i*76} 140 Z`, ['#c0273f','#f0b93e','#3aa6a0'][i%3]);
+  return s;
+}
+
+/* ---------- SET 4: TV cooking show kitchen ---------- */
+function sceneKitchen(v) {
+  let s = R(0,0,560,420,'#bfe0dc') + R(0,336,560,84,'#7a5a3d');
+  for (let i=0;i<10;i++) s += L(i*62,336,i*62-24,420,'#68492c',3);
+  // ON AIR sign (diff: lit / off)
+  s += R(428,26,112,46, v?'#37424a':'#c0273f',9) + T(484,58, v?'OFF AIR':'ON AIR', 25, '#fff7e6');
+  // shelf with jars (diff: jar contents)
+  s += R(30,128,190,12,'#8a5a33');
+  const jar = (x,c) => R(x,84,36,44,'rgba(220,240,245,.8)',6) + R(x+4,98,28,26,c,4) + R(x+2,76,32,10,'#c8402a',3);
+  s += jar(42, v?'#5c9c4a':'#c0273f') + jar(96,'#f0b93e') + jar(150,'#e87a2a');
+  // hanging pans (diff: one pan gone)
+  s += L(300,26,300,66,'#555',4) + C(300,92,27,'#37424a') + C(300,92,19,'#4c5a63');
+  if (!v) s += L(362,26,362,60,'#555',4) + C(362,84,23,'#a44a2a') + C(362,84,15,'#c05f36');
+  s += L(238,26,238,58,'#555',4) + R(228,58,20,44,'#9db8c4',8);
+  // fridge (diff: magnet letters)
+  s += R(452,120,88,216,'#e8f0f2',10) + L(452,196,540,196,'#b9cdd4',5) + L(466,140,466,182,'#9db8c4',6) + L(466,214,466,262,'#9db8c4',6)
+    + T(502,166, v?'YUN':'YUM', 24, '#c8402a') + C(478,150,7,'#f0b93e') + C(526,150,7,'#3aa6a0');
+  // counter + stove
+  s += R(24,292,400,18,'#8a5a33') + R(24,310,400,66,'#5d7a72');
+  for (let i=0;i<4;i++) s += R(44+i*98,322,78,42,'#4c665e',6) + C(83+i*98,332,5,'#ffd75e');
+  // pot with steam (diff: steam gone)
+  s += R(140,246,96,48,'#37424a',8) + R(132,238,112,13,'#22282c',6) + E(188,240,44,8,'#e87a2a');
+  if (!v) s += `<path d="M164 228 q-10 -18 0 -32 q10 -14 0 -28 M196 228 q-10 -18 0 -32 q10 -14 0 -28 M224 228 q-10 -18 0 -32" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity=".85"/>`;
+  // oven mitt (diff: colour)
+  s += P('M66 292 L66 250 Q66 232 84 232 Q102 232 102 250 L102 292 Z', v?'#3a5a9c':'#c0273f') + C(102,262,13, v?'#3a5a9c':'#c0273f') + R(64,286,40,10,'#f5ead6');
+  // chef (diffs: hat stripe, utensil)
+  s += person(316,196,'#e8b48c','#3a2415','#ffffff',false);
+  s += R(292,232,48,58,'#ffffff') + C(316,246,4,'#37424a') + C(316,262,4,'#37424a') + P('M296 226 L316 242 L336 226 L336 214 L296 214 Z','#c0273f');
+  const hatH = v ? 34 : 58;
+  s += R(292,196-hatH,48,hatH,'#ffffff',8) + E(316,196-hatH,34,17,'#ffffff')
+    + (v ? '' : R(292,196-hatH+16,48,9,'#c8402a'));
+  s += L(340,262,378,238,'#ffffff',14);
+  s += v ? L(378,238,404,214,'#8a5a33',7) + E(410,206,11,15,'#c9a44a')
+         : L(378,238,402,212,'#37424a',7) + R(392,182,26,34,'#37424a',6) + L(398,188,398,210,'#bfe0dc',4) + L(406,188,406,210,'#bfe0dc',4) + L(414,188,414,210,'#bfe0dc',4);
+  // fruit bowl (diff: apple count)
+  s += P('M376 292 A46 30 0 0 0 468 292 Z','#3aa6a0') + R(408,318,28,8,'#2b7a75');
+  const apples = v ? [[404,278],[440,278]] : [[398,280],[422,270],[446,280]];
+  for (const [x,y] of apples) s += C(x,y,15,'#c0273f') + L(x,y-13,x+4,y-24,'#5a3d22',4) + E(x+11,y-20,9,5,'#4c9953');
+  // clock + window + bunting
+  s += clock(404,74,27, 12, v?40:0);
+  s += R(30,26,120,74,'#dff2f7') + C(118,48,15,'#ffd75e') + P('M30 100 L76 62 L104 88 L128 68 L150 100 Z','#7ab87a')
+    + `<rect x="30" y="26" width="120" height="74" fill="none" stroke="#8a5a33" stroke-width="7"/>`;
+  for (let i=0;i<6;i++) s += P(`M${176+i*42} 20 L${202+i*42} 20 L${189+i*42} 46 Z`, ['#c0273f','#f0b93e','#3aa6a0'][i%3]);
+  return s;
+}
+
+/* ---------- set definitions: 4 sets x 9 errors = 36 ---------- */
+const SETS = [
+  { name: 'Set 1 · Noir Detective Office', draw: sceneNoir, diffs: [
+    [318,74,34,'The wall clock jumped from 9:05 to 11:47'],
+    [80,140,40,'The door sign flipped OPEN to CLOSED'],
+    [150,238,36,'The desk lamp went dark'],
+    [512,182,38,'The fedora changed colour'],
+    [308,280,30,'The coffee mug vanished'],
+    [378,262,34,'The phone came off the hook'],
+    [62,322,38,'A plant leaf disappeared'],
+    [482,316,42,'The safe swung open on the gold'],
+    [252,96,42,'The portrait tilted between takes'],
+  ]},
+  { name: 'Set 2 · Wedding Hall', draw: sceneWedding, diffs: [
+    [280,52,44,'The banner initials changed J to T'],
+    [127,214,38,'Two cherries left the cake'],
+    [262,262,34,'A candle blew out'],
+    [528,128,34,'A balloon changed colour'],
+    [314,264,38,'The bouquet turned white'],
+    [418,238,32,'The groom swapped his bowtie'],
+    [120,234,34,'Arch flowers moved to the other side'],
+    [386,338,30,'A champagne glass emptied itself'],
+    [58,300,34,'A chair ribbon untied itself'],
+  ]},
+  { name: 'Set 3 · Circus Ring', draw: sceneCircus, diffs: [
+    [280,68,40,'The banner now reads BIG TAP'],
+    [280,168,36,'A juggling ball vanished'],
+    [280,234,26,'The clown nose turned blue'],
+    [300,18,34,'The tent flag changed colour'],
+    [464,220,30,'A wall star fell down'],
+    [445,286,44,'The hoop moved and changed colour'],
+    [392,354,40,'The drum stripes changed colour'],
+    [133,252,36,'The elephant blanket changed colour'],
+    [430,170,44,'The right spotlight cut out'],
+  ]},
+  { name: 'Set 4 · TV Cooking Show', draw: sceneKitchen, diffs: [
+    [484,49,44,'ON AIR went OFF AIR'],
+    [316,158,40,'The chef hat lost its stripe and shrank'],
+    [60,104,36,'A jar of tomatoes turned into peas'],
+    [194,196,40,'The pot stopped steaming'],
+    [422,276,38,'An apple left the fruit bowl'],
+    [362,84,36,'A hanging pan disappeared'],
+    [502,158,36,'Fridge magnets now spell YUN'],
+    [84,264,36,'The oven mitt changed colour'],
+    [404,210,36,'Spatula swapped for a spoon'],
+  ]},
+];
+
+/* ---------- game state ---------- */
+const $ = id => document.getElementById(id);
+const shot = new URLSearchParams(location.search).get('shot');
+let setIdx = 0, found = new Set(), timeLeft = 90, score = 0, streak = 0, timer = null, playing = true;
+let crossPanel = 1, crossX = 280, crossY = 210, audio = null;
+const cleared = new Set();
+
+function beep(freq, dur) {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = freq; o.type = 'sine';
+    g.gain.setValueAtTime(.16, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + dur);
+    o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + dur);
+  } catch (e) { /* silent */ }
+}
+function fmt(t) { return Math.floor(t/60) + ':' + String(t%60).padStart(2,'0'); }
+function setMsg(m) { $('msg').textContent = m; }
+
+function render() {
+  const set = SETS[setIdx];
+  $('setname1').textContent = set.name;
+  for (let p = 0; p < 2; p++) {
+    const el = $('panel' + p);
+    let html = `<svg viewBox="0 0 560 420" role="img" aria-label="${set.name} take ${p+1}">${set.draw(p)}</svg>`;
+    [...found].sort((a,b)=>a-b).forEach((di, n) => {
+      const [x,y,r] = set.diffs[di];
+      html += `<div class="ring" data-n="${n+1}" style="left:${x/560*100}%;top:${y/420*100}%;width:${r*2/560*100}%;aspect-ratio:1"></div>`;
+    });
+    html += `<div class="cross" id="cross${p}"></div><div class="lens" id="lens${p}"><div class="inner"></div></div>`;
+    el.innerHTML = html;
+  }
+  $('remain').textContent = set.diffs.length - found.size;
+  $('found').textContent = found.size + '/' + set.diffs.length;
+  $('time').textContent = fmt(Math.max(0, timeLeft));
+  $('score').textContent = score;
+  $('streak').textContent = 'x' + streak;
+  $('tabs').innerHTML = SETS.map((s,i) =>
+    `<button class="tab ${i===setIdx?'on':''} ${cleared.has(i)?'done':''}" data-set="${i}">${cleared.has(i)?'✓ ':''}${s.name}</button>`).join('');
+  document.querySelectorAll('.tab').forEach(b => b.onclick = () => startSet(+b.dataset.set));
+  drawCross();
+}
+function drawCross() {
+  for (let p = 0; p < 2; p++) {
+    const c = $('cross' + p); if (!c) continue;
+    c.style.display = (p === crossPanel && playing) ? 'block' : 'none';
+    c.style.left = crossX/560*100 + '%'; c.style.top = crossY/420*100 + '%';
+  }
+}
+function startSet(i) {
+  setIdx = i; found = new Set(); timeLeft = 90; streak = 0; playing = true;
+  $('overlay').style.display = 'none';
+  setMsg(SETS[i].name + ': 9 continuity errors hide between the takes. Find them before the director calls cut!');
+  render(); startTimer();
+}
+function startTimer() {
+  clearInterval(timer);
+  if (shot) return;
+  timer = setInterval(() => {
+    if (!playing) return;
+    timeLeft--; $('time').textContent = fmt(Math.max(0, timeLeft));
+    if (timeLeft <= 10 && timeLeft > 0) beep(880, .07);
+    if (timeLeft <= 0) endSet(false);
+  }, 1000);
+}
+function endSet(won) {
+  playing = false; clearInterval(timer);
+  const set = SETS[setIdx];
+  if (won) {
+    cleared.add(setIdx);
+    const bonus = timeLeft * 10; score += bonus;
+    const stars = timeLeft >= 45 ? '★★★' : timeLeft >= 20 ? '★★☆' : '★☆☆';
+    $('ovstars').textContent = stars;
+    if (cleared.size === SETS.length) {
+      $('ovtitle').textContent = "THAT'S A WRAP!";
+      $('ovtext').textContent = `All 36 continuity errors caught across 4 film sets. Final score ${score}. The director owes you coffee.`;
+      $('ovbtn').textContent = 'SHOOT IT AGAIN';
+      $('ovbtn').onclick = () => { cleared.clear(); score = 0; startSet(0); };
+    } else {
+      $('ovtitle').textContent = 'SHOT SAVED!';
+      $('ovtext').textContent = `${set.name} is clean. Time bonus +${bonus}. Score ${score}. ${SETS.length - cleared.size} set(s) still rolling.`;
+      $('ovbtn').textContent = 'NEXT SET';
+      $('ovbtn').onclick = () => startSet((setIdx + 1) % SETS.length);
+    }
+  } else {
+    $('ovstars').textContent = '';
+    $('ovtitle').textContent = 'CUT! PRINT IT ANYWAY?';
+    $('ovtext').textContent = `Time ran out with ${set.diffs.length - found.size} error(s) still in the shot. Retake the set, supervisor.`;
+    $('ovbtn').textContent = 'RETAKE SET';
+    $('ovbtn').onclick = () => startSet(setIdx);
+  }
+  render(); $('overlay').style.display = 'grid';
+}
+function guess(x, y, panelEl) {
+  if (!playing) return;
+  const set = SETS[setIdx];
+  for (const i of found) { const [dx,dy,r] = set.diffs[i];
+    if (Math.hypot(x-dx, y-dy) < r + 14) { setMsg('Already ringed, supervisor. That error is in the log.'); return; } }
+  let best = -1, bestD = 1e9;
+  set.diffs.forEach(([dx,dy,r], i) => {
+    if (found.has(i)) return;
+    const d = Math.hypot(x-dx, y-dy);
+    if (d < r + 14 && d < bestD) { best = i; bestD = d; }
+  });
+  if (best >= 0) {
+    found.add(best); streak++;
+    const pts = 100 + streak * 20; score += pts;
+    beep(660 + streak * 60, .16);
+    setMsg(`Cut! ${set.diffs[best][3]}. +${pts} points, ${set.diffs.length - found.size} to go.`);
+    render();
+    if (found.size === set.diffs.length) endSet(true);
+  } else {
+    streak = 0; timeLeft = Math.max(0, timeLeft - 5); beep(180, .2);
+    setMsg('That detail matches in both takes. The director sighs: minus 5 seconds.');
+    if (panelEl) { panelEl.classList.remove('shake'); void panelEl.offsetWidth; panelEl.classList.add('shake'); }
+    render();
+    if (timeLeft <= 0) endSet(false);
+  }
+}
+function hint() {
+  if (!playing) return;
+  const set = SETS[setIdx];
+  const left = set.diffs.map((d,i)=>i).filter(i => !found.has(i));
+  if (!left.length) return;
+  timeLeft = Math.max(0, timeLeft - 10);
+  const [x,y] = set.diffs[left[0]];
+  const qx = x < 280 ? 0 : 280, qy = y < 210 ? 0 : 210;
+  for (let p = 0; p < 2; p++) {
+    const box = document.createElement('div');
+    box.className = 'hintbox';
+    box.style.cssText = `left:${qx/560*100}%;top:${qy/420*100}%;width:50%;height:50%`;
+    $('panel' + p).appendChild(box);
+    setTimeout(() => box.remove(), 2600);
+  }
+  setMsg('The script supervisor coughs toward one quadrant of the frame. Minus 10 seconds.');
+  $('time').textContent = fmt(Math.max(0, timeLeft));
+  if (timeLeft <= 0) endSet(false);
+}
+
+/* ---------- input: mouse, magnifier, keyboard ---------- */
+for (let p = 0; p < 2; p++) {
+  const el = $('panel' + p);
+  el.addEventListener('click', e => {
+    const r = el.getBoundingClientRect();
+    guess((e.clientX - r.left) / r.width * 560, (e.clientY - r.top) / r.height * 420, el);
+  });
+  el.addEventListener('mousemove', e => {
+    const r = el.getBoundingClientRect();
+    const lens = $('lens' + p); if (!lens) return;
+    const fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+    const zoom = 1.9;
+    lens.style.display = 'block';
+    lens.style.left = Math.max(0, Math.min(r.width - 150, fx * r.width - 75 + (fx < .5 ? 105 : -105))) + 'px';
+    lens.style.top = Math.max(0, Math.min(r.height - 150, fy * r.height - 75 + (fy > .35 ? -105 : 105))) + 'px';
+    const inner = lens.querySelector('.inner');
+    if (!inner.firstChild) inner.innerHTML = el.querySelector('svg').outerHTML;
+    const svg = inner.querySelector('svg');
+    svg.style.width = (r.width * zoom) + 'px'; svg.style.height = (r.height * zoom) + 'px';
+    inner.style.left = (75 - fx * r.width * zoom) + 'px';
+    inner.style.top = (75 - fy * r.height * zoom) + 'px';
+  });
+  el.addEventListener('mouseleave', () => { const l = $('lens' + p); if (l) l.style.display = 'none'; });
+}
+document.addEventListener('keydown', e => {
+  const step = e.shiftKey ? 34 : 14;
+  if (e.key === 'ArrowLeft') crossX = Math.max(0, crossX - step);
+  else if (e.key === 'ArrowRight') crossX = Math.min(560, crossX + step);
+  else if (e.key === 'ArrowUp') crossY = Math.max(0, crossY - step);
+  else if (e.key === 'ArrowDown') crossY = Math.min(420, crossY + step);
+  else if (e.key === 'Tab') { crossPanel = 1 - crossPanel; e.preventDefault(); }
+  else if (e.key === 'Enter') { guess(crossX, crossY, $('panel' + crossPanel)); return; }
+  else if (e.key.toLowerCase() === 'h') { hint(); return; }
+  else return;
+  e.preventDefault(); drawCross();
+});
+$('hint').onclick = hint;
+$('restart').onclick = () => startSet(setIdx);
+
+/* ---------- deterministic screenshot scenes: ?shot=1..4 ---------- */
+if (shot && SETS[+shot - 1]) {
+  setIdx = +shot - 1;
+  found = new Set([0, 2, 4, 6]);
+  timeLeft = 47; score = 1240; streak = 4; playing = true;
+  setMsg(SETS[setIdx].name + ': 4 errors ringed, 5 still hiding between the takes.');
+  render();
+} else {
+  startSet(0);
+}
+</script>
+</body>
+</html>
